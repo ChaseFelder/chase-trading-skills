@@ -104,3 +104,36 @@ silently move a goalpost in either direction.
 - Post results (wins AND falsifications) to the operator's channel; write a
   decision record with evidence and reversal conditions for every ship,
   retire, and kill.
+
+## Scripts
+
+- `scripts/safety_rails.py` — the rails above as code (standard library only).
+  Halt file, daily/weekly loss, drawdown-from-peak and losing-streak breakers,
+  equity floor, per-order and per-market caps, deposit-jump detection. State
+  survives restarts; every trip, anomaly and reset goes to an append-only
+  JSONL ledger. Venue-agnostic: it decides, your adapter cancels and places.
+
+```python
+from safety_rails import RailConfig, SafetyRails
+
+rails = SafetyRails(RailConfig(budget=1000, max_loss=200, max_order_notional=20))
+d = rails.pre_batch(equity=current_equity)   # before EVERY order batch
+if d.cancel_all:
+    venue.cancel_all()                       # verify each cancel truthfully
+if d.allow_new:
+    ok, why = rails.check_order(ticker, contracts, cost, market_exposure_after)
+rails.record_trade_result(net_pnl)           # on each fill-settled trade
+```
+
+```bash
+python scripts/safety_rails.py --demo                                   # simulated session
+python scripts/safety_rails.py check --config rails.json --equity 9420  # independent breaker (cron)
+python scripts/safety_rails.py reset --config rails.json --rail drawdown --note "reviewed"
+```
+
+`check` is the independent, scheduler-driven breaker: when it trips HALT or
+STAND_DOWN it writes the halt file, so the trading loop stops even if its own
+checks fail. Unexplained equity jumps are treated as deposits (they never add
+loss room); drops are never explained away, so an unrecorded withdrawal trips
+the rails until you record it with `record_cash_flow` and reset. Delete the
+state file to start a new session with a new floor.
