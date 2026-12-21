@@ -26,13 +26,13 @@ import pandas_ta as ta
 df["rsi"] = df.ta.rsi(length=14)
 df["atr"] = df.ta.atr(length=14)
 
-# Multiple indicators via strategy
-df.ta.strategy(ta.Strategy(
+# Multiple indicators via a Study (pandas-ta 0.4+; formerly ta.Strategy)
+df.ta.study(ta.Study(
     name="Quick Check",
     ta=[
         {"kind": "rsi", "length": 14},
         {"kind": "macd", "fast": 12, "slow": 26, "signal": 9},
-        {"kind": "bbands", "length": 20, "std": 2.0},
+        {"kind": "bbands", "length": 20, "lower_std": 2.0, "upper_std": 2.0},
     ]
 ))
 ```
@@ -104,7 +104,7 @@ Measure price dispersion and expected range.
 
 | Indicator | Call | Key Signal |
 |-----------|------|------------|
-| Bollinger Bands | `df.ta.bbands(length=20, std=2)` | Squeeze = breakout pending |
+| Bollinger Bands | `df.ta.bbands(length=20, lower_std=2, upper_std=2)` | Squeeze = breakout pending |
 | ATR | `df.ta.atr(length=14)` | Position sizing, stop placement |
 | Keltner Channels | `df.ta.kc(length=20, scalar=1.5)` | BB inside KC = squeeze |
 | Donchian Channels | `df.ta.donchian(lower_length=20, upper_length=20)` | Breakout detection |
@@ -120,18 +120,28 @@ Confirm price moves with volume analysis.
 | CMF | `df.ta.cmf(length=20)` | >0 accumulation, <0 distribution |
 | AD | `df.ta.ad()` | Accumulation/Distribution line |
 
-## Strategy Class
+## Study Class
 
-Run multiple indicators in a single call using `ta.Strategy`:
+Run multiple indicators in a single call using `ta.Study` (pandas-ta 0.4+ renamed
+`ta.Strategy` to `ta.Study` and `df.ta.strategy()` to `df.ta.study()`).
+
+**Gotchas in pandas-ta 0.4:**
+- Don't name a study after an indicator category (`trend`, `momentum`, `volume`,
+  `volatility`, `overlap`, `statistics`, `cycle`, `candle`, `performance`, any case).
+  pandas-ta then runs that whole category and ignores your `ta` list.
+- Bollinger Bands take `lower_std`/`upper_std`. A `std` argument is silently ignored
+  and the bands use 2.0.
+- CCI (`cci`) returns wrong values in pandas-ta 0.4.71b0 unless TA-Lib is installed.
+  See `scripts/multi_indicator_scan.py` (`compute_cci`) for a correct version.
 
 ```python
 import pandas_ta as ta
 
-# Built-in "All" strategy runs every indicator
-df.ta.strategy(ta.AllStrategy)
+# Built-in "All" study runs every indicator
+df.ta.study(ta.AllStudy)
 
-# Custom strategy
-my_strategy = ta.Strategy(
+# Custom study
+my_strategy = ta.Study(
     name="Crypto Scalp",
     description="Fast indicators for crypto scalping",
     ta=[
@@ -140,19 +150,19 @@ my_strategy = ta.Strategy(
         {"kind": "rsi", "length": 7},
         {"kind": "stoch", "k": 5, "d": 3, "smooth_k": 3},
         {"kind": "atr", "length": 7},
-        {"kind": "bbands", "length": 10, "std": 2.0},
+        {"kind": "bbands", "length": 10, "lower_std": 2.0, "upper_std": 2.0},
         {"kind": "obv"},
     ]
 )
-df.ta.strategy(my_strategy)
+df.ta.study(my_strategy)
 ```
 
-### Named Strategy Patterns
+### Named Study Patterns
 
 ```python
 # Trend following
-trend_strategy = ta.Strategy(
-    name="Trend",
+trend_strategy = ta.Study(
+    name="Trend Following",  # not "Trend": that is a category name
     ta=[
         {"kind": "ema", "length": 20},
         {"kind": "ema", "length": 50},
@@ -163,19 +173,19 @@ trend_strategy = ta.Strategy(
 )
 
 # Mean reversion
-reversion_strategy = ta.Strategy(
+reversion_strategy = ta.Study(
     name="Mean Reversion",
     ta=[
         {"kind": "rsi", "length": 14},
-        {"kind": "bbands", "length": 20, "std": 2.0},
+        {"kind": "bbands", "length": 20, "lower_std": 2.0, "upper_std": 2.0},
         {"kind": "stoch", "k": 14, "d": 3, "smooth_k": 3},
         {"kind": "cci", "length": 20},
     ]
 )
 
 # Momentum
-momentum_strategy = ta.Strategy(
-    name="Momentum",
+momentum_strategy = ta.Study(
+    name="Momentum Confirmation",  # not "Momentum": that is a category name
     ta=[
         {"kind": "macd", "fast": 12, "slow": 26, "signal": 9},
         {"kind": "rsi", "length": 14},
@@ -234,12 +244,12 @@ bullish = (
 ```python
 # RSI oversold + price at lower BB + Stochastic oversold
 rsi = df.ta.rsi(length=14)
-bb = df.ta.bbands(length=20, std=2.5)
+bb = df.ta.bbands(length=20, lower_std=2.5, upper_std=2.5)
 stoch = df.ta.stoch(k=14, d=3, smooth_k=3)
 
 buy_signal = (
     (rsi < 30) &
-    (df["close"] <= bb["BBL_20_2.5"]) &
+    (df["close"] <= bb["BBL_20_2.5_2.5"]) &
     (stoch["STOCHk_14_3_3"] < 20)
 )
 ```
@@ -261,11 +271,11 @@ momentum_bull = (
 ### Volatility Breakout (BB Squeeze)
 ```python
 # Bollinger Band width contracting + volume spike
-bb = df.ta.bbands(length=20, std=2.0)
+bb = df.ta.bbands(length=20, lower_std=2.0, upper_std=2.0)
 atr = df.ta.atr(length=14)
 vol_sma = df["volume"].rolling(20).mean()
 
-bb_width = (bb["BBU_20_2.0"] - bb["BBL_20_2.0"]) / bb["BBM_20_2.0"]
+bb_width = (bb["BBU_20_2.0_2.0"] - bb["BBL_20_2.0_2.0"]) / bb["BBM_20_2.0_2.0"]
 squeeze = bb_width < bb_width.rolling(120).quantile(0.1)
 vol_spike = df["volume"] > (vol_sma * 2.0)
 

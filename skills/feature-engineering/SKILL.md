@@ -139,7 +139,7 @@ is stationary if its statistical properties (mean, variance) don't change over t
 Use the Augmented Dickey-Fuller (ADF) test:
 
 ```python
-from scipy.stats import adfuller
+from statsmodels.tsa.stattools import adfuller  # uv pip install statsmodels
 
 result = adfuller(feature_series.dropna())
 p_value = result[1]

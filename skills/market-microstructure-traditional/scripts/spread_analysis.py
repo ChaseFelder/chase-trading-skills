@@ -213,7 +213,7 @@ def compute_realized_spread(
     realized = []
     for _, trade in trades.iterrows():
         # Find the orderbook index closest to trade timestamp
-        idx = np.searchsorted(ob_timestamps, trade["timestamp"])
+        idx = np.searchsorted(ob_timestamps, trade["timestamp"].to_datetime64())
         future_idx = min(idx + delay_steps, len(ob_midprices) - 1)
         future_mid = ob_midprices.iloc[future_idx]
 
@@ -301,7 +301,7 @@ def analyze_spreads(
 
     impacts = []
     for _, trade in trades.iterrows():
-        idx = np.searchsorted(ob_timestamps, trade["timestamp"])
+        idx = np.searchsorted(ob_timestamps, trade["timestamp"].to_datetime64())
         future_idx = min(idx + delay_steps, len(ob_midprices) - 1)
         future_mid = ob_midprices.iloc[future_idx]
         sign = 1.0 if trade["side"] == "buy" else -1.0
@@ -439,6 +439,10 @@ def main() -> None:
 
     elif args.input:
         trades = pd.read_csv(args.input, parse_dates=["timestamp"])
+        if not pd.api.types.is_datetime64_any_dtype(trades["timestamp"]):
+            # read_csv leaves the column as text when rows use mixed formats
+            # (e.g. some with fractional seconds, some without)
+            trades["timestamp"] = pd.to_datetime(trades["timestamp"], format="mixed")
         if "midprice" not in trades.columns:
             print("Error: CSV must have a 'midprice' column.")
             sys.exit(1)
