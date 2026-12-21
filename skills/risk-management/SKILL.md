@@ -1,11 +1,11 @@
 ---
 name: risk-management
-description: Portfolio-level risk controls, drawdown management, exposure limits, and circuit breakers for crypto trading
+description: Portfolio-level risk controls, drawdown management, exposure limits, and circuit breakers for crypto, Kalshi binary contracts and stocks, under one budget across markets
 ---
 
 # Risk Management
 
-Portfolio-level risk controls for crypto and Solana trading. This skill provides frameworks for drawdown management, exposure limits, circuit breakers, and crypto-specific risk considerations.
+Portfolio-level risk controls for crypto and Solana trading, Kalshi binary contracts and stocks. This skill provides frameworks for drawdown management, exposure limits, circuit breakers, crypto-specific risk considerations, and one budget across all markets.
 
 ## Risk Management Hierarchy
 
@@ -235,6 +235,47 @@ Treat every PumpFun trade as a potential 100% loss. Size accordingly.
 - Take profits aggressively: 2×, 3×, 5× partial exits
 - Time-based exit: close within hours, not days
 
+## Multi-Market: One Budget
+
+When one bot trades several markets, every limit is measured in USD against a
+single total budget, with a fixed allocation per market (for example Kalshi
+50%, stocks 30%, crypto 20%). Daily, weekly and drawdown limits apply to the
+whole account, not per market: a loss anywhere uses the same loss budget.
+
+### Binary contracts (Kalshi)
+- A contract pays $1 if its side wins. Buying YES at p risks p per contract;
+  buying NO at q risks q. Positions are fully collateralized: capital deployed
+  equals cost basis plus fees, and there is no margin call.
+- Size by **worst-case loss**, not by contract count. A NO at 90 cents risks
+  90 cents to win 10, so a "cheap-looking" longshot fade is a large position.
+- **Brackets in one event are correlated.** Range brackets are mutually
+  exclusive (at most one resolves YES): price every outcome and take the
+  worst. A NO ladder across brackets loses at most one NO's premium net of the
+  others' winnings. Threshold ladders ("above X") are nested, not exclusive:
+  treat their losses as additive.
+- Mirror and complement markets are the same bet; count them once.
+- Fees are part of the loss in every scenario.
+
+### Stocks
+- Market hours only: gaps at the open can jump past a stop, so a stop limits
+  expected loss, not worst-case loss. Size overnight holds for the gap.
+- A short with no stop has unbounded loss: never allowed.
+- Check your broker's intraday margin rules before using margin (the FINRA
+  pattern day trader rule changed in 2026; brokers phase it in until 2027).
+
+### Defaults
+| Rail | Limit |
+|---|---|
+| Total deployed | 80% of budget |
+| Per market | its allocation |
+| Single position | 10% of budget (Kalshi: per event, by worst case; crypto by token type) |
+| Per new trade | 2% of that market's allocation |
+| Sum of worst cases | at most your max loss, if set |
+
+`scripts/cross_market_exposure.py` computes all of this and pre-checks new
+trades. Pair it with `prediction-market-live-ops/scripts/safety_rails.py`,
+which enforces the account-level loss breakers and the equity floor.
+
 ## Integration with Other Skills
 
 - **`position-sizing`**: Use risk limits from this skill to constrain position sizes
@@ -253,6 +294,7 @@ Treat every PumpFun trade as a potential 100% loss. Size accordingly.
 ### Scripts
 - `scripts/risk_dashboard.py` — Portfolio risk dashboard with limit checking and color-coded status
 - `scripts/drawdown_analyzer.py` — Equity curve drawdown analysis with response recommendations
+- `scripts/cross_market_exposure.py` — One-budget exposure across Kalshi, stocks and crypto: exact Kalshi worst case per event, allocation and size checks, pre-trade check
 
 ## Quick Start
 
@@ -262,4 +304,8 @@ python scripts/risk_dashboard.py --demo
 
 # Analyze drawdowns on a demo equity curve
 python scripts/drawdown_analyzer.py --demo
+
+# One budget across Kalshi, stocks and crypto
+python scripts/cross_market_exposure.py --demo
+python scripts/cross_market_exposure.py --input portfolio.json --new '{"market": "kalshi", "ticker": "KXBTC-...", "side": "yes", "contracts": 100, "price": 0.20, "fees": 1.5}'
 ```

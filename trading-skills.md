@@ -108,7 +108,7 @@ Portfolio-level performance measurement. Return metrics (CAGR, total), risk metr
 Trade sizing methods: fixed fractional, volatility-adjusted (ATR), Kelly criterion, anti-martingale. Maximum position limits by account %, volume %, and pool liquidity.
 
 ### risk-management
-Portfolio-level controls: max drawdown limits, correlation-adjusted exposure, daily/weekly loss limits, concentration limits, dynamic risk scaling, circuit breakers.
+Portfolio-level controls: max drawdown limits, correlation-adjusted exposure, daily/weekly loss limits, concentration limits, dynamic risk scaling, circuit breakers. One USD budget across crypto, Kalshi binary contracts and stocks, with exact worst-case loss for correlated Kalshi brackets and a pre-trade check.
 
 ### kelly-criterion
 Kelly criterion optimal sizing with fractional variants (0.25-0.5x recommended). Derivation, practical guidance, and integration with other sizing methods.
@@ -241,7 +241,7 @@ Daily/hourly BTC/ETH (crypto) and S&P-500/Nasdaq-100 (index) RANGE markets (mark
 Cross-cutting strategy/sizing/validation, venue- and market-type-agnostic. The favorite-longshot maker edge (sell the $0.05–0.20 tail; takers lose ~20% pre-fee, makers win), fee-aware net-edge selection + θ gate + fractional Kelly + exposure caps, the full strategy catalog with honest verdicts, the backtesting methodology and phantom-edge hall of fame, why forecast skill ≠ trading edge, and the supporting literature (Whelan, Polymarket-588M, Gupta).
 
 ### prediction-market-live-ops
-Live-operations doctrine distilled from a real live-money Kalshi campaign: evidence-gated stage progression (backtest → paper → live micro-probe → house-money ratchet) with pre-declared falsification lines, backtest hygiene rules (print-replay EV as an upper bound for passive fills, causal joins, top-share concentration checks, settlement selection bias), live-execution rails (1-lot round-trip smoke tests, truthful three-state cancels, exchange-shard routing, empirical rate-limit probing, post-only cohorting, halt files and drawdown breakers), and scaling/capacity measurement. Companion reference implementation: [kalshi-stack](https://github.com/agiprolabs/kalshi-stack).
+Live-operations doctrine distilled from a real live-money Kalshi campaign: evidence-gated stage progression (backtest → paper → live micro-probe → house-money ratchet) with pre-declared falsification lines, backtest hygiene rules (print-replay EV as an upper bound for passive fills, causal joins, top-share concentration checks, settlement selection bias), live-execution rails (1-lot round-trip smoke tests, truthful three-state cancels, exchange-shard routing, empirical rate-limit probing, post-only cohorting, halt files and drawdown breakers), and scaling/capacity measurement. Ships `safety_rails.py`: halt file, daily/weekly/drawdown/losing-streak breakers, equity floor, size caps and deposit-jump detection. Companion reference implementation: [kalshi-stack](https://github.com/agiprolabs/kalshi-stack).
 
 ---
 

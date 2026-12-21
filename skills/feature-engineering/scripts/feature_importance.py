@@ -22,7 +22,6 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
-from scipy.stats import adfuller
 
 
 # ── Configuration ───────────────────────────────────────────────────

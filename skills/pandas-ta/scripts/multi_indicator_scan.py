@@ -11,7 +11,7 @@ Usage:
     python scripts/multi_indicator_scan.py --live       # Fetch from Birdeye API
 
 Dependencies:
-    uv pip install pandas pandas-ta httpx numpy
+    uv pip install pandas "pandas-ta>=0.4" httpx numpy
 
 Environment Variables:
     BIRDEYE_API_KEY: Your Birdeye API key (required for --live mode)
@@ -35,7 +35,47 @@ BIRDEYE_BASE_URL = "https://public-api.birdeye.so"
 
 
 # ── Strategy Definitions ───────────────────────────────────────────
-TREND_STRATEGY = ta.Strategy(
+# pandas-ta 0.4+ API: ta.Study / df.ta.study() (formerly ta.Strategy /
+# df.ta.strategy()). Bollinger Bands take lower_std/upper_std; a "std" key is
+# silently ignored and falls back to 2.0.
+Study = ta.Study
+
+
+def run_study(df: pd.DataFrame, study: "ta.Study") -> None:
+    """Append a study's indicators to df in place."""
+    df.ta.study(study)
+
+
+def find_bbands_col(df: pd.DataFrame, kind: str, length: int = 20, std: float = 2.0) -> Optional[str]:
+    """Return the Bollinger Band column name for kind (BBL/BBM/BBU/BBB/BBP).
+
+    pandas-ta 0.4+ names columns BBP_20_2.0_2.0 (lower and upper std);
+    older versions used BBP_20_2.0.
+    """
+    base = f"{kind}_{length}_{std}"
+    for col in df.columns:
+        if col == base or col.startswith(base + "_"):
+            return col
+    return None
+
+
+def compute_cci(df: pd.DataFrame, length: int = 20, c: float = 0.015) -> pd.Series:
+    """Commodity Channel Index: (TP - SMA(TP)) / (c * mean absolute deviation).
+
+    Computed here because pandas-ta 0.4.71b0 drops the parentheses around
+    (TP - SMA) in its non-TA-Lib path, producing values in the thousands.
+    """
+    tp = (df["high"] + df["low"] + df["close"]) / 3.0
+    sma = tp.rolling(length, min_periods=length).mean()
+    mad = tp.rolling(length, min_periods=length).apply(
+        lambda x: np.mean(np.abs(x - x.mean())), raw=True
+    )
+    cci = (tp - sma) / (c * mad)
+    cci.name = f"CCI_{length}_{c}"
+    return cci
+
+
+TREND_STRATEGY = Study(
     name="Trend Following",
     description="EMA crossover with ADX filter and SuperTrend confirmation",
     ta=[
@@ -48,20 +88,23 @@ TREND_STRATEGY = ta.Strategy(
     ],
 )
 
-REVERSION_STRATEGY = ta.Strategy(
+REVERSION_STRATEGY = Study(
     name="Mean Reversion",
     description="Oversold/overbought detection with BB and oscillators",
     ta=[
         {"kind": "rsi", "length": 14},
-        {"kind": "bbands", "length": 20, "std": 2.0},
+        {"kind": "bbands", "length": 20, "lower_std": 2.0, "upper_std": 2.0},
         {"kind": "stoch", "k": 14, "d": 3, "smooth_k": 3},
-        {"kind": "cci", "length": 20},
+        # CCI is computed by compute_cci() instead: pandas-ta 0.4.71b0 returns
+        # wrong CCI values when TA-Lib is not installed.
         {"kind": "willr", "length": 14},
     ],
 )
 
-MOMENTUM_STRATEGY = ta.Strategy(
-    name="Momentum",
+MOMENTUM_STRATEGY = Study(
+    # Must not match a pandas-ta category name ("momentum", "trend", ...),
+    # or the study runs that whole category instead of the list below.
+    name="Momentum Confirmation",
     description="MACD + RSI + volume confirmation for momentum trades",
     ta=[
         {"kind": "macd", "fast": 12, "slow": 26, "signal": 9},
@@ -284,8 +327,9 @@ def score_reversion(df: pd.DataFrame) -> dict:
         }
 
     # Bollinger Band %B
-    if "BBP_20_2.0" in df.columns and pd.notna(last.get("BBP_20_2.0")):
-        bbp = last["BBP_20_2.0"]
+    bbp_col = find_bbands_col(df, "BBP", 20, 2.0)
+    if bbp_col is not None and pd.notna(last.get(bbp_col)):
+        bbp = last[bbp_col]
         # 0→+100 (at lower band=buy), 0.5→0, 1→-100 (at upper band=sell)
         score = (0.5 - bbp) * 200
         scores["bbands"] = {
@@ -493,19 +537,20 @@ def main() -> None:
 
     # Trend
     df_trend = df.copy()
-    df_trend.ta.strategy(TREND_STRATEGY)
+    run_study(df_trend, TREND_STRATEGY)
     trend_result = score_trend(df_trend)
     print_strategy_report("Trend Following", trend_result)
 
     # Mean Reversion
     df_rev = df.copy()
-    df_rev.ta.strategy(REVERSION_STRATEGY)
+    run_study(df_rev, REVERSION_STRATEGY)
+    df_rev["CCI_20_0.015"] = compute_cci(df_rev, 20, 0.015)
     reversion_result = score_reversion(df_rev)
     print_strategy_report("Mean Reversion", reversion_result)
 
     # Momentum
     df_mom = df.copy()
-    df_mom.ta.strategy(MOMENTUM_STRATEGY)
+    run_study(df_mom, MOMENTUM_STRATEGY)
     momentum_result = score_momentum(df_mom)
     print_strategy_report("Momentum", momentum_result)
 

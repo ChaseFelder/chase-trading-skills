@@ -70,7 +70,7 @@ def generate_price_data(
 
     # Base price with trend and cycles
     t = np.arange(n_bars, dtype=float)
-    trend = 0.0001 * t  # slight uptrend
+    trend = np.full(n_bars, 0.0001)  # slight uptrend: constant 0.01% log drift per bar
     cycle = signal_strength * 0.02 * np.sin(2 * np.pi * t / 50)
     noise = rng.normal(0, 0.015, n_bars)
 
@@ -254,11 +254,13 @@ def generate_ml_signals(
     """
     n = len(X)
     signals = np.zeros(n)
-    valid_mask = ~np.isnan(y)
+    # Skip rows with a missing label or any missing feature (indicator warm-up)
+    valid_mask = ~np.isnan(y) & ~X.isna().any(axis=1).to_numpy()
 
     fold_count = 0
     oos_count = 0
     total_auc = 0.0
+    auc_count = 0
 
     for train_idx, test_idx in walk_forward_splits(n):
         train_valid = train_idx[valid_mask[train_idx]]
@@ -285,11 +287,15 @@ def generate_ml_signals(
 
         probs = model.predict_proba(X_test)[:, 1]
 
+        # AUC is undefined when a test fold holds only one class: older
+        # scikit-learn raises ValueError, newer versions warn and return NaN.
         try:
             auc = roc_auc_score(y_test, probs)
-            total_auc += auc
         except ValueError:
-            pass
+            auc = float("nan")
+        if np.isfinite(auc):
+            total_auc += auc
+            auc_count += 1
 
         # Generate signals for test bars where probability > threshold
         for i, idx in enumerate(test_valid):
@@ -298,7 +304,7 @@ def generate_ml_signals(
 
         oos_count += len(test_valid)
 
-    avg_auc = total_auc / fold_count if fold_count > 0 else 0.5
+    avg_auc = total_auc / auc_count if auc_count > 0 else 0.5
     print(f"  Walk-forward: {fold_count} folds, {oos_count} OOS samples, "
           f"avg AUC: {avg_auc:.3f}")
 
@@ -585,7 +591,7 @@ def main() -> None:
     # Step 3: Create labels
     print("[3/6] Creating forward-return labels...")
     labels, fwd_returns = create_labels(prices)
-    n_valid = int(~np.isnan(labels)).sum()
+    n_valid = int((~np.isnan(labels)).sum())
     n_up = int(np.nansum(labels == 1))
     n_down = int(np.nansum(labels == 0))
     print(f"  Valid labels: {n_valid} (up: {n_up}, down: {n_down})")

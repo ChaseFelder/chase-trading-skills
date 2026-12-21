@@ -195,7 +195,8 @@ print([c for c in df.columns if "MACD" in c])
 # Output: ['MACD_12_26_9', 'MACDh_12_26_9', 'MACDs_12_26_9']
 
 # Common pattern: {INDICATOR}_{param1}_{param2}
-# BBands: BBL_20_2.0, BBM_20_2.0, BBU_20_2.0, BBB_20_2.0, BBP_20_2.0
+# BBands (pandas-ta 0.4+): BBL_20_2.0_2.0, BBM_20_2.0_2.0, BBU_20_2.0_2.0, BBB_20_2.0_2.0, BBP_20_2.0_2.0
+#   (older versions used BBL_20_2.0; code that hardcodes names can silently skip a signal)
 # Stoch: STOCHk_14_3_3, STOCHd_14_3_3
 # SuperTrend: SUPERT_10_3.0, SUPERTd_10_3.0, SUPERTl_10_3.0, SUPERTs_10_3.0
 ```

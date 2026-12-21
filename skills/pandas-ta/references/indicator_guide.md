@@ -73,6 +73,7 @@ The most useful pandas-ta indicators for crypto trading, organized by category w
 
 ### 10. CCI (Commodity Channel Index)
 - **Call**: `df.ta.cci(length=20)`
+- **Warning**: pandas-ta 0.4.71b0 returns wrong CCI values unless TA-Lib is installed (its fallback formula is missing parentheses). Compute it yourself: `tp = (high + low + close) / 3`, `cci = (tp - tp.rolling(20).mean()) / (0.015 * mean_abs_dev(tp, 20))`
 - **Returns**: `pd.Series` named `CCI_20_0.015`
 - **Default**: `length=14`
 - **Signal**: > 100 overbought, < -100 oversold; zero-line cross = trend direction
@@ -99,10 +100,10 @@ The most useful pandas-ta indicators for crypto trading, organized by category w
 ## Volatility Indicators
 
 ### 14. Bollinger Bands
-- **Call**: `df.ta.bbands(length=20, std=2.0)`
-- **Returns**: DataFrame with `BBL_20_2.0`, `BBM_20_2.0`, `BBU_20_2.0`, `BBB_20_2.0`, `BBP_20_2.0`
-- **Default**: `length=5, std=2.0`
-- **Crypto params**: `length=20, std=2.5` (wider for crypto volatility)
+- **Call**: `df.ta.bbands(length=20, lower_std=2.0, upper_std=2.0)` (a `std=` argument is silently ignored in pandas-ta 0.4+)
+- **Returns**: DataFrame with `BBL_20_2.0_2.0`, `BBM_20_2.0_2.0`, `BBU_20_2.0_2.0`, `BBB_20_2.0_2.0`, `BBP_20_2.0_2.0`
+- **Default**: `length=5, lower_std=2.0, upper_std=2.0`; standard deviation uses `ddof=1`
+- **Crypto params**: `length=20, lower_std=2.5, upper_std=2.5` (wider for crypto volatility)
 - **Signal**: BBP (percent B) < 0 = below lower band; BBB (bandwidth) contracting = squeeze
 - **Note**: Use BBB for squeeze detection; narrow BBB = imminent breakout
 

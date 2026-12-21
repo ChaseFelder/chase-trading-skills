@@ -13,7 +13,7 @@ Usage:
     python scripts/backtest_example.py
 
 Dependencies:
-    uv pip install vectorbt pandas numpy pandas-ta
+    uv pip install vectorbt pandas numpy "pandas-ta>=0.4"
 """
 
 import sys
@@ -199,13 +199,12 @@ def bollinger_breakout_signals(
         Tuple of (entries, exits) as boolean Series.
     """
     df = pd.DataFrame({"close": close}, index=close.index)
-    df.ta.bbands(length=bb_period, std=bb_std, append=True)
+    # pandas-ta 0.4+ takes lower_std/upper_std (a "std" argument is silently
+    # ignored) and names columns like BBU_20_2.0_2.0, so select by prefix.
+    bb = df.ta.bbands(length=bb_period, lower_std=bb_std, upper_std=bb_std)
 
-    upper_col = f"BBU_{bb_period}_{bb_std}"
-    lower_col = f"BBL_{bb_period}_{bb_std}"
-
-    upper = df[upper_col]
-    lower = df[lower_col]
+    upper = bb[next(c for c in bb.columns if c.startswith("BBU_"))]
+    lower = bb[next(c for c in bb.columns if c.startswith("BBL_"))]
 
     # Enter when price crosses above upper band
     above_upper = close > upper

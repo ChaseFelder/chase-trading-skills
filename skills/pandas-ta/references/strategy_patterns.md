@@ -1,6 +1,6 @@
 # pandas-ta — Strategy Patterns for Crypto Trading
 
-Pre-built indicator combinations for common crypto trading styles, with ta.Strategy definitions and signal generation logic.
+Pre-built indicator combinations for common crypto trading styles, with ta.Study definitions (pandas-ta 0.4+; formerly ta.Strategy) and signal generation logic.
 
 ## Scalping Strategy (1m-5m Timeframes)
 
@@ -10,7 +10,7 @@ Fast indicators tuned for rapid entries and exits on volatile crypto pairs.
 ```python
 import pandas_ta as ta
 
-scalp_strategy = ta.Strategy(
+scalp_strategy = ta.Study(
     name="Crypto Scalp",
     ta=[
         {"kind": "ema", "length": 9},
@@ -21,7 +21,7 @@ scalp_strategy = ta.Strategy(
         {"kind": "obv"},
     ]
 )
-df.ta.strategy(scalp_strategy)
+df.ta.study(scalp_strategy)
 ```
 
 ### Signal Logic
@@ -51,20 +51,20 @@ Balanced indicator set for intraday position management.
 
 ### Indicator Set
 ```python
-day_strategy = ta.Strategy(
+day_strategy = ta.Study(
     name="Crypto Day Trade",
     ta=[
         {"kind": "ema", "length": 20},
         {"kind": "ema", "length": 50},
         {"kind": "macd", "fast": 12, "slow": 26, "signal": 9},
         {"kind": "rsi", "length": 14},
-        {"kind": "bbands", "length": 20, "std": 2.0},
+        {"kind": "bbands", "length": 20, "lower_std": 2.0, "upper_std": 2.0},
         {"kind": "atr", "length": 14},
         {"kind": "vwap"},
         {"kind": "obv"},
     ]
 )
-df.ta.strategy(day_strategy)
+df.ta.study(day_strategy)
 ```
 
 ### Signal Logic
@@ -78,10 +78,10 @@ buy = (
 )
 
 # Take profit: Price touches upper Bollinger Band or RSI > 70
-take_profit = (df["close"] >= df["BBU_20_2.0"]) | (df["RSI_14"] > 70)
+take_profit = (df["close"] >= df["BBU_20_2.0_2.0"]) | (df["RSI_14"] > 70)
 
 # Stop loss: 2x ATR below entry or price below lower BB
-stop_loss = (df["close"] < df["BBL_20_2.0"])
+stop_loss = (df["close"] < df["BBL_20_2.0_2.0"])
 ```
 
 ### Notes
@@ -95,7 +95,7 @@ Slower indicators for multi-day positions with trend confirmation.
 
 ### Indicator Set
 ```python
-swing_strategy = ta.Strategy(
+swing_strategy = ta.Study(
     name="Crypto Swing",
     ta=[
         {"kind": "ema", "length": 50},
@@ -104,11 +104,11 @@ swing_strategy = ta.Strategy(
         {"kind": "rsi", "length": 14},
         {"kind": "adx", "length": 14},
         {"kind": "atr", "length": 14},
-        {"kind": "bbands", "length": 20, "std": 2.5},
+        {"kind": "bbands", "length": 20, "lower_std": 2.5, "upper_std": 2.5},
         {"kind": "macd", "fast": 12, "slow": 26, "signal": 9},
     ]
 )
-df.ta.strategy(swing_strategy)
+df.ta.study(swing_strategy)
 ```
 
 ### Signal Logic
@@ -139,17 +139,17 @@ Ultra-fast indicators for new token launches with extreme volatility.
 
 ### Indicator Set
 ```python
-pump_strategy = ta.Strategy(
+pump_strategy = ta.Study(
     name="PumpFun Scalp",
     ta=[
         {"kind": "ema", "length": 5},
         {"kind": "ema", "length": 13},
         {"kind": "rsi", "length": 5},
         {"kind": "atr", "length": 5},
-        {"kind": "bbands", "length": 10, "std": 3.0},
+        {"kind": "bbands", "length": 10, "lower_std": 3.0, "upper_std": 3.0},
     ]
 )
-df.ta.strategy(pump_strategy)
+df.ta.study(pump_strategy)
 ```
 
 ### Signal Logic
@@ -253,8 +253,8 @@ def score_indicators(df: pd.DataFrame) -> dict:
         scores["macd"] = min(max(macd_h * 100, -100), 100)
 
     # BB position: below mid = bullish, above = bearish
-    if "BBP_20_2.0" in df.columns:
-        bbp = last["BBP_20_2.0"]
+    if "BBP_20_2.0_2.0" in df.columns:
+        bbp = last["BBP_20_2.0_2.0"]
         scores["bbands"] = (0.5 - bbp) * 200  # 0→+100, 0.5→0, 1→-100
 
     # SuperTrend direction
@@ -269,11 +269,11 @@ def score_indicators(df: pd.DataFrame) -> dict:
     return scores
 ```
 
-## Running Strategies with ta.Strategy
+## Running Strategies with ta.Study
 
 ```python
 # Run and inspect results
-df.ta.strategy(my_strategy)
+df.ta.study(my_strategy)
 
 # All new columns added to df
 new_cols = [c for c in df.columns if c not in ["open", "high", "low", "close", "volume"]]

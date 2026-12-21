@@ -12,7 +12,7 @@ Usage:
     python scripts/compute_indicators.py --live       # Fetch from Birdeye API
 
 Dependencies:
-    uv pip install pandas pandas-ta httpx numpy
+    uv pip install pandas "pandas-ta>=0.4" httpx numpy
 
 Environment Variables:
     BIRDEYE_API_KEY: Your Birdeye API key (required for --live mode)
@@ -219,7 +219,7 @@ def compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
         df = pd.concat([df, macd], axis=1)
 
     # Volatility
-    bb = df.ta.bbands(length=BB_LENGTH, std=BB_STD)
+    bb = df.ta.bbands(length=BB_LENGTH, lower_std=BB_STD, upper_std=BB_STD)
     if bb is not None:
         df = pd.concat([df, bb], axis=1)
 
@@ -229,6 +229,19 @@ def compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
     df["OBV"] = df.ta.obv()
 
     return df
+
+
+def find_bbands_col(df: pd.DataFrame, kind: str) -> Optional[str]:
+    """Return the Bollinger Band column name for kind (BBL/BBM/BBU/BBB/BBP).
+
+    pandas-ta 0.4+ names columns BBP_20_2.0_2.0 (lower and upper std);
+    older versions used BBP_20_2.0.
+    """
+    base = f"{kind}_{BB_LENGTH}_{BB_STD}"
+    for col in df.columns:
+        if col == base or col.startswith(base + "_"):
+            return col
+    return None
 
 
 # ── Signal Generation ──────────────────────────────────────────────
@@ -292,7 +305,7 @@ def generate_signals(df: pd.DataFrame) -> dict:
                 }
 
     # Bollinger Bands position
-    bbp_col = f"BBP_{BB_LENGTH}_{BB_STD}"
+    bbp_col = find_bbands_col(df, "BBP") or f"BBP_{BB_LENGTH}_{BB_STD}"
     if bbp_col in df.columns and pd.notna(last[bbp_col]):
         bbp = last[bbp_col]
         if bbp < 0:
@@ -398,7 +411,7 @@ def print_last_bars(df: pd.DataFrame, n: int = 10) -> None:
     if macd_h_col in df.columns:
         display_cols.append(macd_h_col)
 
-    bbp_col = f"BBP_{BB_LENGTH}_{BB_STD}"
+    bbp_col = find_bbands_col(df, "BBP") or f"BBP_{BB_LENGTH}_{BB_STD}"
     if bbp_col in df.columns:
         display_cols.append(bbp_col)
 

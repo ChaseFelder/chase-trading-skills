@@ -294,7 +294,7 @@ uv --version
 ### ⚖️ Portfolio & Risk (4 skills)
 - **portfolio-analytics** — Sharpe, Sortino, Calmar, max drawdown, quantstats reports
 - **position-sizing** — Fixed fractional, volatility-adjusted, Kelly-based sizing
-- **risk-management** — Portfolio-level controls: drawdown limits, correlation, circuit breakers
+- **risk-management** — Portfolio-level controls: drawdown limits, correlation, circuit breakers, one budget across crypto, Kalshi and stocks
 - **kelly-criterion** — Optimal sizing with fractional Kelly variants
 
 ### 🏦 DeFi Specific (6 skills)
@@ -343,7 +343,7 @@ uv --version
 - **kalshi-weather-markets** — Daily temperature high/low brackets & thresholds: forecast→P(YES) Gaussian map, NWS-CLI/LST settlement, station/DST divergence, CLI-space bias correction
 - **kalshi-crypto-index-markets** — Daily/hourly BTC/ETH & S&P/Nasdaq range markets: range-bracket structure, σ-from-volatility modeling, close-offset decision timing, settle-on-venue-result
 - **prediction-market-strategy** — Cross-cutting: the favorite-longshot maker edge, fee-aware sizing & edge gates, backtesting methodology (the phantom-edge hall of fame), and the supporting literature
-- **prediction-market-live-ops** — Live-operations doctrine from a real live-money campaign: evidence-gated backtest→paper→micro-probe→ratchet progression, pre-declared falsification protocols, execution rails (smoke tests, truthful cancels, shard routing, rate-limit probing, breakers), and capacity measurement — with the [kalshi-stack](https://github.com/agiprolabs/kalshi-stack) reference implementation
+- **prediction-market-live-ops** — Live-operations doctrine from a real live-money campaign: evidence-gated backtest→paper→micro-probe→ratchet progression, pre-declared falsification protocols, execution rails (smoke tests, truthful cancels, shard routing, rate-limit probing, breakers) with a runnable `safety_rails.py`, and capacity measurement — with the [kalshi-stack](https://github.com/agiprolabs/kalshi-stack) reference implementation
 
 ### 🧾 Tax, Accounting & Compliance (7 skills)
 - **tax-liability-tracking** — Real-time gain/loss tracking per trade and portfolio-wide

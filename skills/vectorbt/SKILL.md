@@ -120,7 +120,7 @@ import pandas_ta as ta
 df.ta.ema(length=12, append=True)
 df.ta.ema(length=26, append=True)
 df.ta.rsi(length=14, append=True)
-df.ta.bbands(length=20, std=2, append=True)
+df.ta.bbands(length=20, lower_std=2, upper_std=2, append=True)  # pandas-ta 0.4+ ignores std=
 
 # Or using vectorbt built-ins
 rsi = vbt.RSI.run(close, window=14)
