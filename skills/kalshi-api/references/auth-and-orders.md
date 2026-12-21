@@ -134,15 +134,22 @@ Returns `200 {"order": {..., "status": "canceled"}}` on success.
 
 ## Fees
 
-Kalshi charges a **taker fee** of approximately 7% of the potential profit on the resting order.
+Kalshi's general trading fee for a fill of C contracts at price P is quadratic
+in price, rounded up to the cent (corrected 2026-12-21; earlier text here used
+`0.07 × (1 − P)`, which is wrong):
 
 ```python
-def kalshi_fee(price: float, contracts: float) -> float:
-    """Taker fee: ~7% of max profit. price in dollars [0, 1]."""
-    max_profit_per_contract = 1.0 - price
-    return 0.07 * max_profit_per_contract * contracts
+import math
+def kalshi_fee(price: float, contracts: float, multiplier: float = 1.0) -> float:
+    """Taker fee in dollars for one fill. multiplier = series fee_multiplier."""
+    return math.ceil(round(0.07 * multiplier * contracts * price * (1 - price) * 100, 9)) / 100
 ```
 
-Maker (resting limit) orders pay no fee. All fees are deducted at settlement, not at fill time.
+Each series says how it is charged (`GET /series/{ticker}` → `fee_type`,
+`fee_multiplier`): `quadratic` charges takers only (makers pay nothing),
+`quadratic_with_maker_fees` also charges makers 0.25× the taker formula. Fees
+are charged at fill time; settlement carries no fee. Balances of direct
+members round to $0.0001 rather than the cent. `kalshi-execution-stack`
+(`scripts/kalshi_fees.py`) implements all of this.
 
 > Re-confirm the exact fee percentage against <https://docs.kalshi.com> before sizing — Kalshi has adjusted fee tiers before.

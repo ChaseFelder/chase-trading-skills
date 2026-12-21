@@ -6,7 +6,17 @@
 https://api.elections.kalshi.com/trade-api/v2
 ```
 
-Dead hosts (return 401): `trading-api.kalshi.com`, `api.kalshi.com`. There are no unauthenticated endpoints — every request requires RSA-PSS signing.
+Dead hosts (return 401): `trading-api.kalshi.com`, `api.kalshi.com`. Kalshi now recommends `https://external-api.kalshi.com/trade-api/v2` (the elections host still works).
+
+**Correction (verified 2026-12-21):** market-data GETs are public and need no
+signing: `/markets`, `/events`, `/series`, `/markets/trades`, orderbooks,
+candlesticks and `/historical/*`. Only `/portfolio/*` and account endpoints
+need RSA-PSS. Settled data older than `GET /historical/cutoff` is only served
+by `/historical/markets`, `/historical/markets/{ticker}/candlesticks` and
+`/historical/trades`. The current orderbook shape is
+`{"orderbook_fp": {"yes_dollars": [["0.42", "13.00"], ...], "no_dollars": [...]}}`,
+sorted ascending (best bid last). See `kalshi-history` for a client that
+handles both tiers.
 
 ---
 

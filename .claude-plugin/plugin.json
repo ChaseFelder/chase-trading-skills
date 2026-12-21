@@ -1,7 +1,7 @@
 {
   "name": "trading-skills",
-  "description": "67 trading, DeFi, and quantitative finance Agent Skills. Market data APIs, on-chain analysis, backtesting, risk management, execution, tax compliance, and more.",
-  "version": "1.0.0",
+  "description": "73 trading, DeFi, and quantitative finance Agent Skills. Market data APIs, on-chain analysis, backtesting, risk management, execution, prediction-market research and paper trading, tax compliance, and more.",
+  "version": "1.1.0",
   "author": {
     "name": "AGIPro"
   },

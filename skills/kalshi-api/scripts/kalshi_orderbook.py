@@ -56,17 +56,25 @@ def overround(p_yes_by_bracket: list[float]) -> float:
 # Kalshi fee
 # ---------------------------------------------------------------------------
 
-def kalshi_fee(price: float, contracts: float) -> float:
-    """Approximate Kalshi taker fee (~7% of max profit per contract).
+def kalshi_fee(price: float, contracts: float, multiplier: float = 1.0) -> float:
+    """Kalshi general taker fee for one fill, rounded up to the cent.
 
-    price     -- entry price in dollars [0.0, 1.0]
-    contracts -- number of contracts
+        fee = ceil_to_cent(0.07 x multiplier x C x P x (1 - P))
 
-    Returns the fee in dollars. Maker (resting limit) orders pay no fee.
-    Verify the exact rate at https://docs.kalshi.com before sizing.
+    price      -- entry price in dollars [0.0, 1.0]
+    contracts  -- number of contracts in the fill
+    multiplier -- the series' fee_multiplier (GET /series/{ticker}; usually 1)
+
+    Quadratic in price: largest at $0.50 ($1.75 per 100 contracts), small in
+    the tails. Makers pay nothing on fee_type "quadratic" series and 0.25x
+    this on "quadratic_with_maker_fees"; kalshi-execution-stack/kalshi_fees.py
+    handles every fee type and Kalshi's sub-cent balance rounding. (Earlier
+    versions of this helper used 0.07 x (1 - P), which is not Kalshi's
+    formula.)
     """
-    max_profit_per_contract = 1.0 - price
-    return 0.07 * max_profit_per_contract * contracts
+    import math
+    raw = 0.07 * multiplier * contracts * price * (1.0 - price)
+    return math.ceil(round(raw * 100, 9)) / 100
 
 
 # ---------------------------------------------------------------------------

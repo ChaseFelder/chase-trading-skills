@@ -1,21 +1,21 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "chasefelder-trading-skills",
-  "description": "67 trading, DeFi, and quantitative finance Agent Skills. Market data APIs, on-chain analysis, backtesting, risk management, execution, tax compliance, and more.",
+  "description": "73 trading, DeFi, and quantitative finance Agent Skills. Market data APIs, on-chain analysis, backtesting, risk management, execution, prediction-market research and paper trading, tax compliance, and more.",
   "owner": {
     "name": "AGIPro"
   },
   "plugins": [
     {
       "name": "trading-skills",
-      "description": "67 trading, DeFi, and quantitative finance Agent Skills. Market data APIs, on-chain analysis, backtesting, risk management, execution, tax compliance, and more.",
-      "version": "1.0.0",
+      "description": "73 trading, DeFi, and quantitative finance Agent Skills. Market data APIs, on-chain analysis, backtesting, risk management, execution, prediction-market research and paper trading, tax compliance, and more.",
+      "version": "1.1.0",
       "author": {
         "name": "AGIPro"
       },
       "source": "./",
       "category": "finance",
-      "homepage": "https://github.com/ChaseFelder/claude-trading-skills"
+      "homepage": "https://github.com/ChaseFelder/chase-trading-skills"
     }
   ]
 }

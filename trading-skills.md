@@ -1,6 +1,6 @@
 # Trading Skills — Complete Catalog
 
-This document provides detailed descriptions of all 68 trading skills organized by category.
+This document provides detailed descriptions of all 73 trading skills organized by category.
 
 ---
 
@@ -242,6 +242,21 @@ Cross-cutting strategy/sizing/validation, venue- and market-type-agnostic. The f
 
 ### prediction-market-live-ops
 Live-operations doctrine distilled from a real live-money Kalshi campaign: evidence-gated stage progression (backtest → paper → live micro-probe → house-money ratchet) with pre-declared falsification lines, backtest hygiene rules (print-replay EV as an upper bound for passive fills, causal joins, top-share concentration checks, settlement selection bias), live-execution rails (1-lot round-trip smoke tests, truthful three-state cancels, exchange-shard routing, empirical rate-limit probing, post-only cohorting, halt files and drawdown breakers), and scaling/capacity measurement. Ships `safety_rails.py`: halt file, daily/weekly/drawdown/losing-streak breakers, equity floor, size caps and deposit-jump detection. Companion reference implementation: [kalshi-stack](https://github.com/agiprolabs/kalshi-stack).
+
+### kalshi-history
+Settlement-correct Kalshi research data from the public (keyless) API. Settled markets from both tiers (`/markets` and `/historical/markets` past `/historical/cutoff`) with Kalshi's own `result` and `expiration_value`, cross-checked against each market's `strike_type` (between = floor..cap inclusive, greater = above floor, less = below cap) and checked for bracket partitions; candlesticks in ≤5,000-period chunks across both tiers; a resumable trade-tape recorder and per-market backfill writing kalshi-stack firehose CSVs; event overround history. SQLite store shared by the skills below.
+
+### kalshi-execution-stack
+One order path for paper and live. `paper_exchange.py`: post-only enforcement, queue position, fills only from real trade prints (`taker_outcome_side`), partial fills, per-series fee types with $0.0001 or cent rounding, settlement on Kalshi's result, restart-safe state and a JSONL ledger. `executor.py` runs every order through the live-ops safety rails and the cross-market worst case. `paper_feed.py` drives paper fills from the live public tape. `kalshi_live.py` is the V2 order client (`/portfolio/events/orders`, YES-book side and price, RSA-PSS signing, truthful cancels that read a 404 back), dry-run unless explicitly enabled; smoke-test and rate-probe tools are gated the same way.
+
+### kalshi-longshot-fade
+The favorite-longshot fade as a runnable strategy: scan range events for brackets with YES mid in $0.05–$0.20 (every skip logged with a reason), price post-only NO bids (join, improve only on wide spreads), size them so each event's worst case stays under a cap, requote and pull before the close. Paper runner on the live tape; historical replay through the same paper exchange with chronological holdout, per-day P&L, top-share concentration, implied vs observed hits and adverse-selection guards, explicitly an upper bound.
+
+### kalshi-bracket-pricer
+Model probabilities for every bracket of a range event (log-normal or variance-matched Student-t on the underlying, or a normal on a forecast level), with stdlib CDFs and Kalshi's strike rules so an event sums to 1. Keyless inputs: Coinbase spot and realized vol, Deribit DVOL, Cboe VIX/VXN. Edge scan nets the conservative taker fee, applies the θ gate and walks the book; it refuses the last 30 minutes before close. Out-of-sample calibration (log loss, Brier, reliability, model vs market mid) on Kalshi's settled results.
+
+### strategy-lifecycle
+Makes the live-ops doctrine mechanical: JSON declarations with hypothesis, rules, promotion gates and kill conditions per stage; frozen once results arrive (re-declaration needs a reason and restarts the evaluation window); scorecards on fill-conditioned results with Poisson-binomial p-values for "any edge" and "claimed edge falsified"; KILL / PROMOTE / CONTINUE verdicts; named human approval before micro-probe or live; a hash-chained append-only decision log; and the house-money size ratchet.
 
 ---
 

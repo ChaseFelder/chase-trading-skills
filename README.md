@@ -1,11 +1,11 @@
 # Claude Trading Skills
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
-[![Skills](https://img.shields.io/badge/Skills-68-brightgreen.svg)](#whats-included)
+[![Skills](https://img.shields.io/badge/Skills-73-brightgreen.svg)](#whats-included)
 [![Agent Skills](https://img.shields.io/badge/Standard-Agent_Skills-blueviolet.svg)](https://agentskills.io)
 [![Works with](https://img.shields.io/badge/Works_with-Claude_Code_|_Cursor_|_Codex_|_Gemini_CLI-blue.svg)](#getting-started)
 
-A comprehensive collection of **68 ready-to-use trading, DeFi, and quantitative finance [Agent Skills](https://agentskills.io)**. Works with Claude Code, Cursor, Codex, Gemini CLI, and [30+ other tools](https://agentskills.io). Transform your AI agent into a trading analyst capable of executing complex multi-step workflows across market data analysis, on-chain research, backtesting, risk management, tax compliance, and more.
+A comprehensive collection of **73 ready-to-use trading, DeFi, and quantitative finance [Agent Skills](https://agentskills.io)**. Works with Claude Code, Cursor, Codex, Gemini CLI, and [30+ other tools](https://agentskills.io). Transform your AI agent into a trading analyst capable of executing complex multi-step workflows across market data analysis, on-chain research, backtesting, risk management, tax compliance, and more.
 
 **Crypto/DeFi-first. Extensible to all of quant finance.**
 
@@ -47,7 +47,7 @@ A comprehensive collection of **68 ready-to-use trading, DeFi, and quantitative 
 - **Multi-step workflows** — Chain data retrieval → analysis → visualization in a single prompt
 
 ### 🎯 Comprehensive Coverage
-- **68 Skills** across 17 categories covering the full trading workflow
+- **73 Skills** across 17 categories covering the full trading workflow
 - **7 Market Data APIs** — Solana-native and cross-chain data sources
 - **6 Solana Infrastructure** tools for real-time streams, shreds, bundles, DEX aggregation, and transaction building
 - **5 On-Chain Analysis** tools for wallet profiling, whale tracking, sybil detection, and liquidity analysis
@@ -80,7 +80,7 @@ A comprehensive collection of **68 ready-to-use trading, DeFi, and quantitative 
 | 📉 **Data & Visualization** | 3 | Trading charts, OHLCV processing, trade journaling |
 | 🔬 **Market Microstructure** | 2 | DEX orderflow analysis, traditional LOB theory, market making |
 | 🔮 **Quant Finance** | 2 | Options pricing, fixed income |
-| 🗳️ **Prediction Markets** | 6 | Kalshi & Polymarket exchange APIs, weather + crypto/index range markets, the strategy/sizing/backtesting layer, and live-operations doctrine from a real campaign |
+| 🗳️ **Prediction Markets** | 11 | Kalshi & Polymarket exchange APIs, weather + crypto/index range markets, the strategy/sizing/backtesting layer, live-operations doctrine, settlement-correct Kalshi data, a paper exchange and execution stack, the longshot fade, a model-vs-market bracket pricer, and an evidence-gated strategy lifecycle |
 | 🧾 **Tax, Accounting & Compliance** | 7 | Cost basis, wash sales, tax-loss harvesting, exports, bookkeeping, reporting |
 
 Each skill includes:
@@ -111,7 +111,7 @@ The fastest way to install. Requires Claude Code v1.0.33+.
 /plugin install trading-skills@agiprolabs-claude-trading-skills
 ```
 
-**That's it!** All 68 skills are now available. Claude will automatically discover and use them when relevant to your trading tasks. Skills are namespaced as `/trading-skills:skill-name`.
+**That's it!** All 73 skills are now available. Claude will automatically discover and use them when relevant to your trading tasks. Skills are namespaced as `/trading-skills:skill-name`.
 
 **Managing the plugin:**
 
@@ -337,13 +337,18 @@ uv --version
 - **options-pricing** — Black-Scholes, Greeks, implied vol surfaces, crypto options
 - **fixed-income** — Bond pricing, yield curves, DeFi lending rate analysis
 
-### 🗳️ Prediction Markets (6 skills)
+### 🗳️ Prediction Markets (11 skills)
 - **kalshi-api** — Kalshi exchange mechanics: host, RSA-PSS auth, dollar-string order schema, YES/NO order-book convention, candlesticks, WebSocket discovery, rate limits, lifecycle gotchas (canonical docs + verify-first)
 - **polymarket-api** — Polymarket exchange mechanics: Gamma/CLOB/Data APIs, EIP-712 auth, ERC-1155 token model, WebSocket, on-chain redemption, UMA disputes, US geo/KYC (canonical docs + verify-first)
 - **kalshi-weather-markets** — Daily temperature high/low brackets & thresholds: forecast→P(YES) Gaussian map, NWS-CLI/LST settlement, station/DST divergence, CLI-space bias correction
 - **kalshi-crypto-index-markets** — Daily/hourly BTC/ETH & S&P/Nasdaq range markets: range-bracket structure, σ-from-volatility modeling, close-offset decision timing, settle-on-venue-result
 - **prediction-market-strategy** — Cross-cutting: the favorite-longshot maker edge, fee-aware sizing & edge gates, backtesting methodology (the phantom-edge hall of fame), and the supporting literature
 - **prediction-market-live-ops** — Live-operations doctrine from a real live-money campaign: evidence-gated backtest→paper→micro-probe→ratchet progression, pre-declared falsification protocols, execution rails (smoke tests, truthful cancels, shard routing, rate-limit probing, breakers) with a runnable `safety_rails.py`, and capacity measurement — with the [kalshi-stack](https://github.com/agiprolabs/kalshi-stack) reference implementation
+- **kalshi-history** — Settlement-correct Kalshi research data without a key: settled markets with official results (both live and archived tiers), candlesticks, the trade tape (recorded or backfilled, kalshi-stack firehose format) and event overround, in SQLite, with result and bracket-partition validation
+- **kalshi-execution-stack** — One order path for paper and live: an honest paper exchange (post-only, queue position, fills only from real prints, Kalshi fee types), executor wired to `safety_rails.py` and `cross_market_exposure.py`, a keyless live-tape paper feed, and a dry-run-by-default V2 live client (truthful cancels, gated smoke test and rate probe)
+- **kalshi-longshot-fade** — The maker longshot fade as code: band scan with logged skips, post-only NO ladder sized to a per-event worst case, a paper runner on the live tape, and a historical replay with holdout, concentration and fill-conditioned hit-rate guards
+- **kalshi-bracket-pricer** — Model vs market for range brackets: log-normal and variance-matched Student-t bracket probabilities on Kalshi's strike rules, keyless vol inputs (Deribit DVOL, Coinbase realized, Cboe VIX/VXN), fee-aware edge scan with θ gate and depth walk, and out-of-sample calibration against Kalshi results and the market mid
+- **strategy-lifecycle** — Evidence-gated lifecycle: pre-registered gates and kill conditions frozen once data arrives, falsification p-values on fill-conditioned results, human approval before real money, a hash-chained decision log, and the house-money ratchet
 
 ### 🧾 Tax, Accounting & Compliance (7 skills)
 - **tax-liability-tracking** — Real-time gain/loss tracking per trade and portfolio-wide
@@ -482,7 +487,7 @@ A: [Open an issue](https://github.com/agiprolabs/claude-trading-skills/issues) w
   title = {Claude Trading Skills: Trading, DeFi, and Quantitative Finance Agent Skills},
   year = {2026},
   url = {https://github.com/agiprolabs/claude-trading-skills},
-  note = {67 skills covering market data, on-chain analysis, backtesting, risk management, tax compliance, and more}
+  note = {73 skills covering market data, on-chain analysis, backtesting, risk management, tax compliance, and more}
 }
 ```
 
