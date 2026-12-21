@@ -22,8 +22,32 @@ For contract semantics and settlement rules, see the `kalshi-weather-markets` an
 
 ## Overview
 
+> **Corrections verified 2026-12-21 against docs.kalshi.com and live calls.**
+> Parts of this skill describe an older API. Where they differ, these win:
+> - **Order writes moved to V2.** `POST /portfolio/orders` (and amend,
+>   decrease, batched, single cancel on the legacy path) return `410 Gone`.
+>   Place with `POST /portfolio/events/orders`: `side` is `bid` or `ask` on
+>   the **YES** book, `price` is the YES price as a dollar string, `count` is a
+>   fixed-point string, `self_trade_prevention_type` is required, `post_only`
+>   only with GTC. Buying NO at q is an `ask` at 1 − q. Cancel with
+>   `DELETE /portfolio/events/orders/{id}?market_ticker=...`; a 404 can mean a
+>   wrong shard while the order still rests, so read the order back
+>   (`GET /portfolio/orders/{id}`) before believing it is gone.
+> - **Market data is public**, and settled data older than
+>   `GET /historical/cutoff` lives under `/historical/*`.
+> - **Market fields** are dollar strings: `yes_bid_dollars`, `yes_ask_dollars`,
+>   `last_price_dollars`, `volume_fp`; trades use `taker_outcome_side`
+>   (`taker_side` is deprecated).
+> - **Fees** are `ceil(0.07 × C × P × (1 − P))` for takers, per the series'
+>   `fee_type` (see `references/auth-and-orders.md`).
+>
+> Working, tested code for all of this: `kalshi-history` (public data, both
+> tiers) and `kalshi-execution-stack` (V2 orders, dry-run by default, paper
+> exchange). Research and strategy skills built on them:
+> `kalshi-longshot-fade`, `kalshi-bracket-pricer`, `strategy-lifecycle`.
+
 - **Base URL:** `https://api.elections.kalshi.com/trade-api/v2`
-- **Auth:** RSA-PSS on every request — there are no public/unauthenticated endpoints
+- **Auth:** RSA-PSS on `/portfolio/*` and account endpoints. Market data (`/markets`, `/events`, `/series`, trades, orderbooks, candlesticks, `/historical/*`) is public: no key needed (corrected 2026-12-21)
 - **No demo parity:** the demo environment (`demo-api.kalshi.co`) has a near-empty book; use production even for read-only pulls
 - **Contracts:** $0.01–$0.99 per contract; pay price if YES wins, lose price if NO wins; max payout = $1.00
 
@@ -137,7 +161,11 @@ If a price value is `> 1.0`, it is integer cents — divide by 100.
 
 ## Order Schema
 
-`POST /trade-api/v2/portfolio/orders` uses **fixed-point dollar STRINGS**, not integers. The old schema (integer cents, `count`, `yes_price`) returns `400 invalid_parameters`.
+> Legacy schema, kept for reference: these writes now return `410 Gone`.
+> Use the V2 endpoint in the correction note above
+> (`kalshi-execution-stack/scripts/kalshi_live.py` builds the payload).
+
+`POST /trade-api/v2/portfolio/orders` used **fixed-point dollar STRINGS**, not integers. The old schema (integer cents, `count`, `yes_price`) returns `400 invalid_parameters`.
 
 ```json
 {

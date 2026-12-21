@@ -197,3 +197,10 @@ The practical implication: build and validate your forecast for its own sake (it
 
 ### Scripts
 - `scripts/sizing.py` — `kalshi_fee`, `net_edge`, `theta_for_account`, `limit_price_cents`, `kelly_contracts`, `slippage_ok` — pure stdlib, runs offline
+
+### Related skills with scripts
+- `kalshi-longshot-fade` — the maker longshot fade as working code (scan, ladder, paper runner, replay with guards)
+- `kalshi-bracket-pricer` — the forecast-driven YES entry: model vs market, net edge past θ, calibration
+- `kalshi-history` — settlement-correct data for the backtesting methodology above
+- `kalshi-execution-stack` — honest paper fills and the order path
+- `strategy-lifecycle` — the gates and kill tests that decide promotion

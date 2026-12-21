@@ -7,7 +7,7 @@ description: Kalshi daily and hourly range markets on crypto prices (BTC, ETH) a
 
 Kalshi lists daily (and for crypto, hourly) **range bracket markets** on the level of four liquid underlyings: S&P 500, Nasdaq-100, Bitcoin, and Ethereum. The math is the same partition-and-Gaussian framework as weather brackets — the variable is just price/return and σ comes from the underlying's realized or implied volatility, not a temperature model.
 
-> Cross-references: for Kalshi API mechanics see `kalshi-api`; for the strategy, sizing, and backtesting framework see `prediction-market-strategy`; for the temperature counterpart see `kalshi-weather-markets`; for the shared bracket/overround formulas see `prediction-markets/references/brackets-and-settlement.md`.
+> Cross-references: for Kalshi API mechanics see `kalshi-api`; for the strategy, sizing, and backtesting framework see `prediction-market-strategy`; for the temperature counterpart see `kalshi-weather-markets`; for the shared bracket/overround formulas see `kalshi-weather-markets/references/brackets-and-settlement.md`. Runnable tools: `kalshi-bracket-pricer` (bracket probabilities from spot and vol, edge scan, calibration), `kalshi-history` (settled results and candles), `kalshi-longshot-fade` (the tail fade).
 
 ---
 
@@ -37,7 +37,7 @@ Each event is a **mutually exclusive, collectively exhaustive** partition of the
 - Two open-tail markets anchor the partition: a `less-than` (below the lowest bracket floor) and a `greater-than` (above the highest bracket cap).
 - At settlement exactly **one** bracket is YES; all others are NO.
 
-The overround (sum of all YES prices) is typically > 1.0. The excess is concentrated in the cheap tails — the same favorite–longshot bias seen in weather markets. See `prediction-markets/references/brackets-and-settlement.md` for the overround formula.
+The overround (sum of all YES prices) is typically > 1.0. The excess is concentrated in the cheap tails — the same favorite–longshot bias seen in weather markets. See `kalshi-weather-markets/references/brackets-and-settlement.md` for the overround formula; `kalshi-history/scripts/event_overround.py` measures it over time.
 
 ---
 
@@ -143,3 +143,8 @@ Crypto and index markets settle on public, real-time price ticks. The underlying
 
 ### References
 - `references/structure-and-modeling.md` — Series details, bracket structure, σ-from-vol modeling, decision timing, settlement
+
+### Related skills with scripts
+- `kalshi-bracket-pricer` — the σ-from-vol model as code (normal and Student-t), keyless vol inputs, edge scan, out-of-sample calibration
+- `kalshi-history` — settled markets, candles and trades for backtests
+- `kalshi-longshot-fade` — the longshot-sell generalization as a paper strategy

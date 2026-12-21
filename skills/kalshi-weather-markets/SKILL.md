@@ -186,3 +186,8 @@ Per-city OOS Brier scores across 22 highs + 22 lows (v1.5, 2026-06-17 baseline):
 ### Scripts
 
 - `scripts/weather_brackets.py` — Gaussian bracket/threshold P(YES), settlement resolution, and quantile→(μ,σ) functions (pure stdlib, runs offline)
+
+### Related skills with scripts
+- `kalshi-history` — settled weather events with Kalshi results, candles and trades
+- `kalshi-longshot-fade` — the tail fade on weather brackets (scan, ladder, paper, replay)
+- `kalshi-bracket-pricer` — `edge_scan.py --space level --mu --sd` prices a whole event from your forecast

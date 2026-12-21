@@ -283,6 +283,9 @@ which enforces the account-level loss breakers and the equity floor.
 - **`portfolio-analytics`**: Feed portfolio metrics back for risk assessment
 - **`liquidity-analysis`**: Adjust position limits based on available liquidity
 - **`slippage-modeling`**: Factor execution costs into risk calculations
+- **`kalshi-execution-stack`**: runs every Kalshi order through `cross_market_exposure.py` and the live-ops safety rails
+- **`kalshi-longshot-fade`**: sizes each event's NO ladder to a worst-case cap with `kalshi_event_worst_case`
+- **`strategy-lifecycle`**: kill conditions (max loss, drawdown) per strategy stage
 
 ## Files
 

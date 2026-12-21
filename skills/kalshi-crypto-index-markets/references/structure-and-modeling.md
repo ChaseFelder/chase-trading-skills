@@ -180,4 +180,5 @@ See `prediction-market-strategy` for the full Kelly/SLSQP optimizer and EV-thres
 ## Related Files
 
 - `SKILL.md` — Strategy overview, edge evidence, HFT caveat
-- `../prediction-markets/references/brackets-and-settlement.md` — Shared bracket/overround formulas
+- `../../kalshi-weather-markets/references/brackets-and-settlement.md` — Shared bracket/overround formulas
+- `../../kalshi-bracket-pricer/references/model-and-calibration.md` — The model as implemented, its inputs and known gaps

@@ -137,3 +137,10 @@ checks fail. Unexplained equity jumps are treated as deposits (they never add
 loss room); drops are never explained away, so an unrecorded withdrawal trips
 the rails until you record it with `record_cash_flow` and reset. Delete the
 state file to start a new session with a new floor.
+
+## Related skills (this doctrine as code)
+- `kalshi-history` — settlement-correct data and the trade tape for replays
+- `kalshi-execution-stack` — honest paper exchange, executor wired to these rails, V2 live client with truthful cancels and gated smoke test / rate probe
+- `kalshi-longshot-fade` — a strategy run through the whole ladder (replay as upper bound, then paper)
+- `kalshi-bracket-pricer` — model vs market, calibrated out of sample
+- `strategy-lifecycle` — pre-declared gates and kill lines, re-declaration instead of goalpost moves, decision log, house-money ratchet
